@@ -7,10 +7,12 @@ COPY packages/birrstack-server/package.json packages/birrstack-server/
 COPY apps/_shared apps/_shared
 COPY apps/birrpay apps/birrpay
 COPY vendor/nodemailer vendor/nodemailer
-USER birr
+# Stage bare-import resolution as ROOT (WORKDIR is root-owned), then drop privileges.
 RUN mkdir -p node_modules \
  && cp -r packages/birrstack-server node_modules/birrstack-server \
- && cp -r vendor/nodemailer node_modules/nodemailer
+ && cp -r vendor/nodemailer node_modules/nodemailer \
+ && chown -R birr:birr /app
+USER birr
 
 ENV NODE_ENV=production
 ENV NODE_OPTIONS=--max-old-space-size=256
