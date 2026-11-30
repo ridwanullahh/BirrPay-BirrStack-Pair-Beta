@@ -3664,6 +3664,61 @@ const routes = [
     }),
   },
 
+  // ── public CMS reads (marketing pages hydrate live; published only) ──
+  {
+    method: 'GET', path: '/api/cms/posts', auth: 'public', rate: 'public', cache: 30,
+    openapi: { summary: 'Public published blog posts', tag: 'public' },
+    handler: h(async (ctx) => {
+      const res = await repo.list('cmsPosts', { filter: kitEq('status', 'published'), sort: 'published_at:desc', limit: Math.min(Number(ctx.query.get('limit') ?? 20) || 20, 100) });
+      return { posts: res.items };
+    }),
+  },
+  {
+    method: 'GET', path: '/api/cms/posts/:slug', auth: 'public', rate: 'public', cache: 30,
+    openapi: { summary: 'Public blog post by slug (published only)', tag: 'public' },
+    handler: h(async (ctx) => {
+      const doc = await repo.findOne('cmsPosts', { slug: String(ctx.params.slug), status: 'published' });
+      if (!doc) throw new AppError(404, 'Post not found', 'not_found');
+      return { post: doc };
+    }),
+  },
+  {
+    method: 'GET', path: '/api/cms/docs', auth: 'public', rate: 'public', cache: 30,
+    openapi: { summary: 'Public published docs (ordered by section, order)', tag: 'public' },
+    handler: h(async (ctx) => {
+      const res = await repo.list('cmsDocs', { filter: kitEq('status', 'published'), sort: 'order:asc', limit: Math.min(Number(ctx.query.get('limit') ?? 100) || 100, 300) });
+      return { docs: res.items };
+    }),
+  },
+  {
+    method: 'GET', path: '/api/cms/docs/:slug', auth: 'public', rate: 'public', cache: 30,
+    openapi: { summary: 'Public doc by slug (published only)', tag: 'public' },
+    handler: h(async (ctx) => {
+      const doc = await repo.findOne('cmsDocs', { slug: String(ctx.params.slug), status: 'published' });
+      if (!doc) throw new AppError(404, 'Doc not found', 'not_found');
+      return { doc };
+    }),
+  },
+  {
+    method: 'GET', path: '/api/cms/faqs', auth: 'public', rate: 'public', cache: 30,
+    openapi: { summary: 'Public published FAQs (ordered)', tag: 'public' },
+    handler: h(async (ctx) => {
+      const res = await repo.list('cmsFaqs', { filter: kitEq('status', 'published'), sort: 'order:asc', limit: Math.min(Number(ctx.query.get('limit') ?? 50) || 50, 200) });
+      return { faqs: res.items };
+    }),
+  },
+  // ── auth alias: original contract POST /api/auth/register == signup bridge ──
+  {
+    method: ['GET', 'POST'], path: '/api/auth/register', auth: 'public', rate: 'auth',
+    openapi: { summary: 'Register (alias of the signup bridge; original BirrPay contract)', tag: 'auth' },
+    handler: h(async (ctx) => {
+      if (ctx.method === 'GET') return ctx.json({ ok: true, data: { endpoint: 'POST /api/auth/register', fields: ['email', 'password', 'name?'] } }, { status: 200 });
+      const signupRoute = authBridgeRoutes.find((r) => r.path === '/api/auth/signup');
+      if (!signupRoute) throw new AppError(503, 'signup bridge unavailable', 'auth_unavailable');
+      return signupRoute.handler(ctx);
+    }),
+  },
+
   // ═══ Dashboard ═══
   {
     method: ['GET', 'POST'], path: '/api/dashboard/apps', auth: 'any', rate: 'auth',
