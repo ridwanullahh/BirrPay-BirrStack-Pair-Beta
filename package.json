@@ -1,0 +1,14 @@
+{
+  "name": "birrpay-birrstack-pair",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BirrPay payments platform — standalone BirrStack Server API backend (pair repo)",
+  "scripts": {
+    "start": "node apps/birrpay/server.mjs",
+    "seed": "node apps/birrpay/seed.mjs",
+    "check": "node --check apps/birrpay/app.mjs && node --check apps/birrpay/server.mjs",
+    "preflight": "node --check apps/birrpay/app.mjs && node --check apps/birrpay/server.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

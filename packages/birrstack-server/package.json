@@ -1,0 +1,44 @@
+{
+  "name": "birrstack-server",
+  "version": "0.1.5",
+  "description": "BirrStack Server — enterprise-grade, military-grade secure, near-zero-RAM API server built from the ground up on node:http. Zero runtime dependencies. BismiLLAH.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./dist/*": "./dist/*"
+  },
+  "bin": {
+    "birr-server": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/cli.js', 0o755)\"",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench:memory": "node bench/memory.mjs",
+    "battle": "node scripts/battle-server.mjs",
+    "clean": "rimraf dist .tsbuildinfo"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ridwanullahh/BirrStack.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "vitest": "2.1.9"
+  }
+}

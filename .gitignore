@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+dist.tgz
+bundle/
+*.zip
+.env.render
+package-lock.json

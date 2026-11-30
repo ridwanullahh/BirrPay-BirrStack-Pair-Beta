@@ -1,0 +1,12 @@
+{
+  "name": "birrpay-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "seed": "node seed.mjs",
+    "check": "node --check app.mjs && node --check server.mjs"
+  },
+  "dependencies": { "birrstack-server": "^0.1.5" }
+}
