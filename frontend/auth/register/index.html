@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><!-- BismiLLAH — fleet pair contract: app-config.js (API_BASE/SITE_BASE from the
+         CF Pages settings env, written at build by scripts/build-pages.mjs) loads
+         FIRST so every bundled client script finds window.__APP_CONFIG__. --><script src="/app-config.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="generator" content="Astro v7.4.7"><meta name="theme-color" content="#05B34D" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181F25" media="(prefers-color-scheme: dark)"><title>Create your workspace — BirrPay</title><meta name="description" content="BirrPay orchestrates Flutterwave, Paystack, KoraPay and PayPal behind one API and one dashboard. Inline checkout that never leaves your site, signed webhooks, multi-app key hierarchy."><meta name="robots" content="noindex, nofollow"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta property="og:title" content="Create your workspace — BirrPay"><meta property="og:description" content="BirrPay orchestrates Flutterwave, Paystack, KoraPay and PayPal behind one API and one dashboard. Inline checkout that never leaves your site, signed webhooks, multi-app key hierarchy."><meta property="og:type" content="website"><meta property="og:image" content="/og.png"><meta name="twitter:card" content="summary_large_image"><script>
+      // Bismillah — restore theme before first paint (no FOUC).
+      (function () {
+        try {
+          var t = localStorage.getItem('birrpay-theme');
+          if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) { /* noop */ }
+      })();
+    </script><style>
+      /* Bismillah — global preloader (bar + splash). Paints before the bundled CSS. */
+      #bp-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2147483646; pointer-events: none; opacity: 1; transition: opacity 0.35s ease 0.15s; }
+      #bp-bar i { display: block; height: 100%; width: 0%; border-radius: 0 999px 999px 0;
+        background: linear-gradient(90deg, #05B34D, #F2B91C);
+        box-shadow: 0 0 10px rgba(5, 179, 77, 0.55); transition: width 0.2s ease-out; }
+      #bp-bar.bp-done i { width: 100% !important; }
+      #bp-bar.bp-off { opacity: 0; }
+      #bp-splash { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center;
+        background: #ffffff; transition: opacity 0.3s ease; }
+      html.dark #bp-splash { background: #181F25; }
+      #bp-splash.bp-hide { opacity: 0; pointer-events: none; }
+      #bp-splash .bp-mark { animation: bp-pulse 1.15s ease-in-out infinite; }
+      @keyframes bp-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.88); opacity: 0.65; } }
+      @media (prefers-reduced-motion: reduce) { #bp-splash .bp-mark { animation: none; } }
+    </style><link rel="stylesheet" href="/_astro/ThemeToggle.BEkbdJ8-.css"></head><body class="min-h-dvh flex flex-col "><div id="bp-bar" aria-hidden="true"><i></i></div><div id="bp-splash" aria-hidden="true"><svg class="bp-mark" width="52" height="52" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="bp-splash-g" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#05B34D"></stop><stop offset="1" stop-color="#F2B91C"></stop></linearGradient></defs><rect x="1.5" y="1.5" width="29" height="29" rx="9" stroke="url(#bp-splash-g)" stroke-width="2.5"></rect><path d="M10.5 9h8.2c2.5 0 4.3 1.7 4.3 4 0 1.8-1.1 3.2-2.7 3.8 2 .5 3.4 2.1 3.4 4.2 0 2.6-2 4.5-4.8 4.5h-8.4a.5.5 0 0 1-.5-.5V9.5c0-.3.2-.5.5-.5Z" fill="url(#bp-splash-g)"></path></svg></div><script>
+      // Bismillah — BirrPay preloader engine:
+      // 1) Progress bar: starts immediately, eases toward 72% while loading, completes on window load.
+      // 2) Splash: visible pre-paint, fades on load (failsafe 2.5s) so browser loading feels branded.
+      // 3) Link clicks: internal <a> navigations start the bar instantly.
+      // 4) Form submits: start the bar; if a fetch-based form never navigates, the bar self-completes.
+      (function () {
+        var bar = document.getElementById('bp-bar');
+        var fill = bar ? bar.firstElementChild : null;
+        var splash = document.getElementById('bp-splash');
+        var p = 0, target = 0.72, done = false, rafId = 0, submitAt = 0;
+
+        function paint() {
+          if (fill) fill.style.width = (p * 100).toFixed(2) + '%';
+        }
+        function tick() {
+          p += (target - p) * 0.11;
+          paint();
+          rafId = requestAnimationFrame(tick);
+        }
+        function completeBar() {
+          if (done) return;
+          done = true;
+          cancelAnimationFrame(rafId);
+          p = 1; target = 1; paint();
+          if (bar) {
+            bar.classList.add('bp-done');
+            setTimeout(function () { bar.classList.add('bp-off'); }, 550);
+          }
+        }
+        function hideSplash() {
+          if (!splash) return;
+          splash.classList.add('bp-hide');
+          setTimeout(function () { if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 400);
+        }
+
+        if (fill) { paint(); rafId = requestAnimationFrame(tick); }
+        if (document.readyState === 'complete') {
+          setTimeout(function () { completeBar(); hideSplash(); }, 120);
+        } else {
+          window.addEventListener('load', function () { completeBar(); hideSplash(); });
+          // Failsafes: never trap the user on a stalled splash/bar.
+          setTimeout(hideSplash, 2500);
+          setTimeout(completeBar, 8000);
+        }
+        // bfcache restores render the previous finished page instantly.
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) { completeBar(); hideSplash(); }
+        });
+
+        // Internal link clicks -> instant bar.
+        document.addEventListener('click', function (e) {
+          if (e.defaultPrevented || e.button !== 0) return;
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          var a = e.target && e.target.closest ? e.target.closest('a') : null;
+          if (!a) return;
+          var href = a.getAttribute('href') || '';
+          if (!href || href.charAt(0) === '#' || a.hasAttribute('download')) return;
+          if (a.target && a.target !== '_self') return;
+          if (a.origin && a.origin !== location.origin) return;
+          if (/^(mailto|tel|javascript|blob|data):/i.test(href)) return;
+          if (a.protocol !== location.protocol || (!a.origin && a.host && a.host !== location.host)) return;
+          startForNavigation();
+        }, true);
+
+        // Form submits -> bar (fetch forms self-complete when navigation never happens).
+        document.addEventListener('submit', function () {
+          startForNavigation();
+          setTimeout(function () { if (!done && submitAt && Date.now() - submitAt > 3500) completeBar(); }, 3600);
+        }, true);
+
+        function startForNavigation() {
+          submitAt = Date.now();
+          if (!done) return;
+          // A new navigation after a completed load (SPA-style soft nav) — restart.
+          done = false;
+          p = 0.04; target = 0.72;
+          if (bar) bar.classList.remove('bp-off', 'bp-done');
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(tick);
+        }
+      })();
+    </script><div class="aurora min-h-dvh flex flex-col"><header class="flex items-center justify-between px-4 sm:px-6 py-4"><a href="/" aria-label="BirrPay home"><span class="inline-flex items-center gap-2.5 "><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="birr-g" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#05B34D"></stop><stop offset="1" stop-color="#F2B91C"></stop></linearGradient></defs><rect x="1.5" y="1.5" width="29" height="29" rx="9" stroke="url(#birr-g)" stroke-width="2.5"></rect><path d="M10.5 9h8.2c2.5 0 4.3 1.7 4.3 4 0 1.8-1.1 3.2-2.7 3.8 2 .5 3.4 2.1 3.4 4.2 0 2.6-2 4.5-4.8 4.5h-8.4a.5.5 0 0 1-.5-.5V9.5c0-.3.2-.5.5-.5Z" fill="url(#birr-g)"></path></svg><span class="display font-bold text-[1.05rem] tracking-tight">Birr<span class="brand-gradient-text">Pay</span></span></span></a><button type="button" id="theme-toggle" class="btn btn-ghost !min-h-9 !w-9 !p-0 !rounded-full" aria-label="Toggle dark mode" title="Toggle theme" data-astro-cid-l6lhmie6><span class="theme-icon-light" data-astro-cid-l6lhmie6><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"></path><path d="M12 1v2"></path><path d="M12 21v2"></path><path d="M4.22 4.22l1.42 1.42"></path><path d="M18.36 18.36l1.42 1.42"></path><path d="M1 12h2"></path><path d="M21 12h2"></path><path d="M4.22 19.78l1.42-1.42"></path><path d="M18.36 5.64l1.42-1.42"></path></svg></span><span class="theme-icon-dark" data-astro-cid-l6lhmie6><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span></button></header><main class="flex-1 flex items-start sm:items-center justify-center px-4 pb-10"><div class="w-full max-w-[26rem] fade-up"><div class="card p-6 sm:p-8"><h1 class="display text-[1.45rem] font-bold tracking-tight">Create your workspace</h1><p class="text-2 text-sm mt-1.5">One account. Every app you run. Bismillah.</p><div class="mt-6"><form id="register-form" class="grid gap-4" novalidate><div><label class="label" for="name">Your name</label><input class="input" id="name" name="name" required maxlength="100" autocomplete="name" placeholder="Full name"></div><div><label class="label" for="business">Business / team name</label><input class="input" id="business" name="business" required maxlength="120" autocomplete="organization" placeholder="e.g. Sahl Stores"><p class="field-hint">This becomes your workspace. You can run unlimited apps inside it.</p></div><div><label class="label" for="email">Work email</label><input class="input" id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@company.com"></div><div><label class="label" for="password">Password</label><input class="input" id="password" name="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password" placeholder="At least 10 characters"><p class="field-hint">Minimum 10 characters. A strong mix is recommended.</p></div><p id="form-status" class="text-sm hidden" role="alert" aria-live="polite"></p><button type="submit" class="btn btn-primary btn-lg justify-center" id="submit-btn">Create workspace <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button><p class="text-[0.7rem] text-2 text-center">By continuing you agree to our <a href="/legal/terms" class="underline underline-offset-2">Terms</a> and <a href="/legal/privacy" class="underline underline-offset-2">Privacy Policy</a>.</p></form><p class="text-sm text-2 mt-6 text-center">Already onboard? <a href="/auth/login" class="font-semibold text-[#049a42] dark:text-[#05B34D] hover:underline">Sign in</a></p></div></div><p class="text-center text-xs text-2 mt-5">Secured with enterprise-grade controls. Your keys never leave the vault.</p></div></main></div><script type="module">document.addEventListener(`click`,e=>{if(!e.target.closest(`#theme-toggle`))return;let t=document.documentElement.classList.toggle(`dark`);try{localStorage.setItem(`birrpay-theme`,t?`dark`:`light`)}catch{}});</script><script type="module">(function(){let e=`bpAt`;document.querySelectorAll(`button:disabled`).forEach(e=>e.classList.add(`bp-static`)),setInterval(()=>{let t=Date.now();document.querySelectorAll(`button:disabled`).forEach(n=>{let r=Number(n.dataset[e]??0);r?t-r>1e4&&n.classList.add(`bp-stuck`):n.dataset[e]=String(t)}),document.querySelectorAll(`button.bp-stuck`).forEach(t=>{t.disabled||(t.classList.remove(`bp-stuck`),delete t.dataset[e])}),document.querySelectorAll(`button:not(:disabled)`).forEach(t=>{t.dataset[e]&&delete t.dataset[e]})},2500)})();</script></body></html><script type="module" src="/_astro/register.astro_astro_type_script_index_0_lang.vinQwaTW.js"></script>
