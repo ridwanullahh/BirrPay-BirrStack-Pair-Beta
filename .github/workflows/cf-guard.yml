@@ -1,0 +1,14 @@
+name: cf-guard
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Strict no-CF-backend guard (zero workers)
+        run: node scripts/ensure-no-cf-backend.mjs
