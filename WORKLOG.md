@@ -12,3 +12,7 @@ Scaffolded standalone BirrStack Server pair backend: vendored core (packages/bir
 
 ## 1448 AH — Production API backend env cutover
 - AlHaneef (Production) CF Pages deployment env API_BASE updated programmatically (plain-text, editable in CF Pages settings UI) from the Render fleet mount to the BirrStack Server Beta1 Koyeb instance (https://birrstack-server-beta1-ridwanullah-4b4ce8aa.cloud.mistral.run) — realtime via env only: no baking, no prerendering, no build snapshot, zero CF workers. Data plane: Lightbase Betalight code.run instance via runtime env.
+
+
+## 1448 AH — Production API backend env cutover
+- AlHaneef (Production) CF Pages deployment env API_BASE updated programmatically (plain-text, editable in CF Pages settings UI) from the Render fleet mount to the BirrStack Server Beta1 Koyeb instance (https://birrstack-server-beta1-ridwanullah-4b4ce8aa.cloud.mistral.run) — realtime via env only: no baking, no prerendering, no build snapshot, zero CF workers. Data plane: Lightbase Betalight code.run instance via runtime env.
